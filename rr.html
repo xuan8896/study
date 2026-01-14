@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>液压传动与控制 - 终极百题斩</title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #eef2f5;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+        }
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            position: relative;
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--secondary);
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-card {
+            min-height: 200px;
+        }
+        .category-tag {
+            display: inline-block;
+            background: #e7f1ff;
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        .options-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: 1fr;
+        }
+        @media(min-width: 600px) {
+            .options-grid.grid-2 { grid-template-columns: 1fr 1fr; }
+        }
+        .btn-option {
+            background: white;
+            border: 2px solid #dee2e6;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .btn-option:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f8f9fa;
+        }
+        .btn-option.correct {
+            border-color: var(--success);
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .btn-option.wrong {
+            border-color: var(--danger);
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .feedback-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            background: #f8f9fa;
+            border-left: 5px solid #ccc;
+        }
+        .feedback-area.show { display: block; animation: slideDown 0.3s; }
+        .feedback-area.success { border-color: var(--success); background: #e8f5e9; }
+        .feedback-area.error { border-color: var(--danger); background: #fbecec; }
+        
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            float: right;
+            display: none;
+        }
+        .nav-btn:hover { background: #0056b3; }
+
+        /* Result Screen */
+        .result-screen { display: none; text-align: center; }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 20px rgba(0,123,255,0.3);
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-ui">
+        <header>
+            <h1>⚡ 液压传动考前突击</h1>
+            <div class="stats-bar">
+                <span id="q-counter">Question 1 / 50</span>
+                <span id="score-counter">Score: 0</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+        </header>
+
+        <div class="question-card">
+            <span class="category-tag" id="category">基础概念</span>
+            <div class="question-text" id="question-text">题目加载中...</div>
+            <div class="options-grid" id="options-area">
+                </div>
+            
+            <div class="feedback-area" id="feedback">
+                </div>
+        </div>
+
+        <button class="nav-btn" id="next-btn" onclick="nextQuestion()">下一题 ➜</button>
+    </div>
+
+    <div id="result-ui" class="result-screen">
+        <h2>测试完成</h2>
+        <p>你的最终得分是</p>
+        <div class="score-circle" id="final-score">0</div>
+        <p id="result-comment" style="color: #666; margin-bottom: 30px;">评价加载中...</p>
+        <button class="nav-btn" style="display:inline-block; float:none;" onclick="location.reload()">再刷一遍 ↻</button>
+    </div>
+</div>
+
+<script>
+    // 题库数据：包含填空改选、判断、单选、计算
+    const db = [
+        // --- 基础篇 ---
+        { type: "choice", cat: "基础概念", q: "液压传动是利用液体的_____能来传递动力的。", opts: ["动", "压力", "热", "位"], a: 1, expl: "液压传动用压力能（帕斯卡原理），液力传动用动能。" },
+        { type: "choice", cat: "基础概念", q: "液压油温度升高，其黏度会：", opts: ["显著升高", "降低", "不变", "先升后降"], a: 1, expl: "液体热变稀（黏度降），气体热变稠。" },
+        { type: "choice", cat: "流体力学", q: "判断液体流动状态（层流/紊流）的依据是：", opts: ["流速 v", "雷诺数 Re", "压力 p", "管径 d"], a: 1, expl: "Re < Re_crit 为层流，反之为紊流。" },
+        { type: "choice", cat: "流体力学", q: "薄壁小孔的流量与液体的_____无关。", opts: ["密度", "压力", "黏度", "温度"], a: 2, expl: "薄壁小孔流量公式中无黏度项，因此受温度影响小，稳定性好。" },
+        { type: "choice", cat: "流体力学", q: "平行平板缝隙的泄漏量与缝隙高度 h 的_____次方成正比。", opts: ["一", "二", "三", "四"], a: 2, expl: "q ∝ h³。缝隙稍微增加，泄漏量剧增。" },
+        
+        // --- 泵与马达 ---
+        { type: "bool", cat: "泵与马达", q: "【判断】液压泵的工作压力取决于泵本身的额定压力，与负载无关。", opts: ["正确", "错误"], a: 1, expl: "错误。压力取决于负载！额定压力是能力上限。" },
+        { type: "choice", cat: "泵与马达", q: "齿轮泵泄漏量最大的途径是：", opts: ["齿轮啮合处", "径向间隙", "端面（轴向）间隙", "轴承处"], a: 2, expl: "端面泄漏占 75%-80%。" },
+        { type: "choice", cat: "泵与马达", q: "改变轴向柱塞泵斜盘的倾角，可以改变：", opts: ["工作压力", "排量", "额定压力", "容积效率"], a: 1, expl: "改变倾角改变柱塞行程，从而改变排量（流量）。" },
+        { type: "choice", cat: "泵与马达", q: "单作用叶片泵的转子每转一转，吸油、压油各_____次。", opts: ["1", "2", "3", "4"], a: 0, expl: "单作用1次（可变量），双作用2次（流量平衡）。" },
+        { type: "choice", cat: "泵与马达", q: "若液压泵额定压力 16MPa，出口直接接油箱，此时泵的工作压力为：", opts: ["16 MPa", "8 MPa", "0 MPa", "负压"], a: 2, expl: "没有负载，压力建立不起来（忽略管道阻力）。" },
+
+        // --- 控制阀 ---
+        { type: "choice", cat: "控制阀", q: "溢流阀在作定压溢流阀使用时，阀口是_____的。", opts: ["常闭", "常开", "间歇开启", "完全关闭"], a: 1, expl: "定压溢流意味着多余的油要流回油箱，所以工作时是常开的。" },
+        { type: "choice", cat: "控制阀", q: "溢流阀在作安全阀使用时，阀口是_____的。", opts: ["常闭", "常开", "半开", "随压力变化"], a: 0, expl: "安全阀只在过载时开启，正常工作时是常闭的。" },
+        { type: "choice", cat: "控制阀", q: "减压阀控制的是_____处的压力。", opts: ["进油口", "出油口", "泄油口", "遥控口"], a: 1, expl: "减压阀保证出口压力恒定。" },
+        { type: "choice", cat: "控制阀", q: "调速阀是由_____和节流阀_____而成的。", opts: ["定差减压阀；串联", "定差减压阀；并联", "定差溢流阀；串联", "定差溢流阀；并联"], a: 0, expl: "二通调速阀 = 定差减压阀 + 节流阀（串联）。" },
+        { type: "bool", cat: "控制阀", q: "【判断】旁通式调速阀（溢流节流阀）只能安装在进油路上。", opts: ["正确", "错误"], a: 0, expl: "正确。因为它有溢流部分，必须直通进油和回油。" },
+        { type: "choice", cat: "控制阀", q: "哪种中位机能可以实现泵的卸荷，且液压缸浮动？", opts: ["O型", "M型", "H型", "Y型"], a: 2, expl: "H型：P、T、A、B全通。P通T卸荷，A通B通T浮动。" },
+        { type: "choice", cat: "控制阀", q: "哪种中位机能保压性能最好？", opts: ["O型", "H型", "M型", "Y型"], a: 0, expl: "O型：P、T、A、B全封闭，锁紧缸，泵不卸荷。" },
+
+        // --- 回路 ---
+        { type: "choice", cat: "基本回路", q: "在进油节流调速回路中，溢流阀的作用是：", opts: ["安全保护", "定压溢流", "背压", "卸荷"], a: 1, expl: "进油节流必定有部分油流不进去，需通过溢流阀溢流，维持泵出口压力恒定。" },
+        { type: "choice", cat: "基本回路", q: "在旁路节流调速回路中，溢流阀的作用是：", opts: ["安全保护", "定压溢流", "背压", "远程调压"], a: 0, expl: "旁路调速中，溢流阀平时关闭，只在过载时开启，作安全阀。" },
+        { type: "choice", cat: "基本回路", q: "负载大、功率大的场合，为提高效率，宜采用_____调速回路。", opts: ["进油节流", "回油节流", "旁路节流", "容积"], a: 3, expl: "容积调速（变量泵/马达）没有节流损失和溢流损失，效率最高。" },
+        { type: "choice", cat: "基本回路", q: "三种节流调速回路中，速度负载特性（刚度）最差的是：", opts: ["进油节流", "回油节流", "旁路节流", "都一样"], a: 2, expl: "旁路调速：负载一增，油全跑旁路去了，缸就不动了。" },
+        { type: "bool", cat: "基本回路", q: "【判断】液压缸差动连接时，推力减小，速度增大。", opts: ["正确", "错误"], a: 0, expl: "正确。相当于只推活塞杆。" },
+
+        // --- 计算与分析 ---
+        { type: "choice", cat: "计算分析", q: "单杆缸差动连接，若 A1=100, A2=50，输入流量 Q 不变，差动速度是普通伸出速度的_____倍。", opts: ["0.5", "1", "2", "4"], a: 2, expl: "v_diff = Q/(A1-A2) = Q/50; v_norm = Q/100。50是100的一半，速度是2倍。" },
+        { type: "choice", cat: "计算分析", q: "有两个调节压力分别为 5MPa 和 10MPa 的溢流阀【串联】在泵出口，泵的出口压力为：", opts: ["5 MPa", "10 MPa", "15 MPa", "5 MPa"], a: 2, expl: "串联压力相加：5 + 10 = 15 MPa。" },
+        { type: "choice", cat: "计算分析", q: "有两个调节压力分别为 5MPa 和 10MPa 的溢流阀【并联】在泵出口，泵的出口压力为：", opts: ["5 MPa", "10 MPa", "15 MPa", "0 MPa"], a: 0, expl: "并联看谁先开。5MPa 的先开，油就跑光了，压力升不到 10MPa。" },
+        { type: "choice", cat: "计算分析", q: "先导式溢流阀的远程口若接油箱，系统压力趋近于：", opts: ["调定压力", "最大压力", "0 (卸荷)", "背压"], a: 2, expl: "远程口通油箱 -> 主阀芯上腔失压 -> 主阀全开 -> 卸荷。" },
+        
+        // --- 补充易错 ---
+        { type: "bool", cat: "易错点", q: "【判断】液压泵吸油口的真空度可以无限提高。", opts: ["正确", "错误"], a: 1, expl: "错误。压力过低会产生气穴现象，损坏泵。" },
+        { type: "choice", cat: "易错点", q: "为平衡重力负载（防止垂直缸下落），应使用：", opts: ["减压阀", "液控单向阀", "节流阀", "调速阀"], a: 1, expl: "液控单向阀（液压锁）密封性最好，能长时间锁紧。" },
+        { type: "choice", cat: "易错点", q: "造成液压系统机械效率低的主要原因是：", opts: ["泄漏", "摩擦", "流速过高", "油温过高"], a: 1, expl: "摩擦导致机械损失；泄漏导致容积损失。" }
+    ];
+
+    // 状态变量
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // DOM 元素
+    const ui = {
+        card: document.querySelector('.question-card'),
+        cat: document.getElementById('category'),
+        text: document.getElementById('question-text'),
+        opts: document.getElementById('options-area'),
+        feedback: document.getElementById('feedback'),
+        nextBtn: document.getElementById('next-btn'),
+        progress: document.getElementById('progress'),
+        qCounter: document.getElementById('q-counter'),
+        sCounter: document.getElementById('score-counter'),
+        quizUI: document.getElementById('quiz-ui'),
+        resultUI: document.getElementById('result-ui'),
+        finalScore: document.getElementById('final-score'),
+        resultComment: document.getElementById('result-comment')
+    };
+
+    // 初始化
+    function initQuiz() {
+        // 1. 复制并打乱题库
+        currentQuestions = [...db].sort(() => Math.random() - 0.5);
+        // 2. 选取前 N 题 (这里全选，也可以只选30题)
+        // currentQuestions = currentQuestions.slice(0, 50); 
+        
+        currentIndex = 0;
+        score = 0;
+        isAnswered = false;
+        
+        ui.quizUI.style.display = 'block';
+        ui.resultUI.style.display = 'none';
+        
+        loadQuestion();
+    }
+
+    // 加载题目
+    function loadQuestion() {
+        isAnswered = false;
+        const q = currentQuestions[currentIndex];
+        
+        // UI 更新
+        ui.cat.textContent = q.cat;
+        ui.text.textContent = `${currentIndex + 1}. ${q.q}`;
+        ui.qCounter.textContent = `Question ${currentIndex + 1} / ${currentQuestions.length}`;
+        ui.sCounter.textContent = `Score: ${score}`;
+        
+        const pct = ((currentIndex) / currentQuestions.length) * 100;
+        ui.progress.style.width = `${pct}%`;
+
+        // 清除旧状态
+        ui.opts.innerHTML = '';
+        ui.feedback.className = 'feedback-area';
+        ui.feedback.style.display = 'none';
+        ui.nextBtn.style.display = 'none';
+
+        // 生成选项
+        q.opts.forEach((opt, idx) => {
+            const btn = document.createElement('div');
+            btn.className = 'btn-option';
+            btn.textContent = opt;
+            btn.onclick = () => handleAnswer(idx, btn);
+            ui.opts.appendChild(btn);
+        });
+
+        // 如果选项少于3个，用单列；否则双列（大屏）
+        if (q.opts.length > 2) {
+            ui.opts.classList.add('grid-2');
+        } else {
+            ui.opts.classList.remove('grid-2');
+        }
+    }
+
+    // 处理回答
+    function handleAnswer(selectedIndex, btn) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const q = currentQuestions[currentIndex];
+        const allBtns = ui.opts.children;
+
+        // 锁定所有按钮
+        for (let b of allBtns) b.style.cursor = 'default';
+
+        if (selectedIndex === q.a) {
+            // 正确
+            score++;
+            btn.classList.add('correct');
+            ui.feedback.innerHTML = `<strong>✅ 回答正确！</strong><br>${q.expl}`;
+            ui.feedback.classList.add('success');
+        } else {
+            // 错误
+            btn.classList.add('wrong');
+            allBtns[q.a].classList.add('correct'); // 显示正确答案
+            ui.feedback.innerHTML = `<strong>❌ 回答错误</strong><br>正确答案：${q.opts[q.a]}<br><br>💡 ${q.expl}`;
+            ui.feedback.classList.add('error');
+        }
+
+        ui.feedback.classList.add('show');
+        
+        // 按钮文字更新
+        if (currentIndex === currentQuestions.length - 1) {
+            ui.nextBtn.textContent = "查看成绩 🏁";
+        } else {
+            ui.nextBtn.textContent = "下一题 ➜";
+        }
+        ui.nextBtn.style.display = 'block';
+    }
+
+    // 下一题
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentQuestions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    // 显示结果
+    function showResult() {
+        ui.quizUI.style.display = 'none';
+        ui.resultUI.style.display = 'block';
+        
+        // 计算百分比分
+        const finalScore = Math.round((score / currentQuestions.length) * 100);
+        ui.finalScore.textContent = finalScore;
+
+        let comment = "";
+        if (finalScore === 100) comment = "完美！液压大神，请受我一拜！🎉";
+        else if (finalScore >= 80) comment = "优秀！基础非常扎实，考试稳了！💪";
+        else if (finalScore >= 60) comment = "及格！但还有进步空间，注意错题哦。📚";
+        else comment = "还需努力！建议多刷几遍，把原理搞透。🔥";
+        
+        ui.resultComment.textContent = comment;
+    }
+
+    // 启动
+    initQuiz();
+
+</script>
+</body>
+</html>
